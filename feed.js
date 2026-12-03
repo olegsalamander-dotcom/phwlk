@@ -1,15 +1,15 @@
 const CONFIG = {
-    SEARCH_TAG: '#трамвай',          // Тестовый тег; при запуске замени на '#гуляйснимай'
-    COPY_TAG: '#гуляйснимай',    // Всегда копируется этот тег даже при тестах
-    VK_PROXY_URL: '',            // URL твоего Cloudflare Worker / прокси, например: 'https://your-worker.workers.dev'
-    USE_MOCK_DATA: true,         // Поставь false, когда подключишь VK_PROXY_URL
+    SEARCH_TAG: '#трамвай',                         // Тестовый тег; когда всё проверишь, замени на '#гуляйснимай'
+    COPY_TAG: '#гуляйснимай',                   // Всегда копируется при клике на заголовок
+    VK_SERVICE_TOKEN: 'fd7d3d50fd7d3d50fd7d3d509dfe3f6e27ffd7dfd7d3d50972b304c1aed3fc752b3ab93',   // <-- Сюда вставь свой сервисный ключ ВК между кавычками
+    VK_PROXY_URL: '',                            // Оставь пустым, пока ключ прописан строкой выше
     STORAGE_KEY: 'gulyay_snimay_feed_v1'
 };
 
 const state = {
     sort: 'new',         // 'new' | 'popular'
     onlyPhotos: true,    // по умолчанию активно
-    posts: [],           // нормализованный массив постов
+    posts: [],
     updatedAt: null,
     isLoading: false
 };
@@ -130,14 +130,13 @@ function formatTimeShort(isoOrTs) {
     return d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
 }
 
-/* Извлекаем только фотографии из вложений поста ВК, игнорируя видео/аудио/доки/ссылки */
+/* Извлекаем только фотографии из вложений поста ВК, игнорируя остальные медиа */
 function extractPhotosFromVkPost(item) {
     const photos = [];
     if (!Array.isArray(item.attachments)) return photos;
 
     for (const att of item.attachments) {
         if (!att || att.type !== 'photo' || !att.photo || !Array.isArray(att.photo.sizes)) continue;
-        // Берём размер с наибольшей шириной
         const sortedSizes = [...att.photo.sizes].sort((a, b) => (b.width || 0) - (a.width || 0));
         const best = sortedSizes[0];
         if (best && best.url) {
@@ -147,7 +146,6 @@ function extractPhotosFromVkPost(item) {
     return photos;
 }
 
-/* Приводим ответ ВК или прокси к единому формату поста */
 function normalizePosts(rawItems) {
     if (!Array.isArray(rawItems)) return [];
     return rawItems.map((item, idx) => {
@@ -177,48 +175,6 @@ function normalizePosts(rawItems) {
             vkUrl: ownerId && postId ? `https://vk.com/wall${ownerId}_${postId}` : 'https://vk.com'
         };
     });
-}
-
-function getMockPosts() {
-    const now = Math.floor(Date.now() / 1000);
-    return [
-        {
-            id: 101,
-            ownerId: -123456,
-            text: 'Трамвайные пути после дождя и вечерний свет. #фото #гуляйснимай',
-            date: now - 3600,
-            likes: 42,
-            views: 1280,
-            photos: [
-                'https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=1080&q=80'
-            ],
-            vkUrl: 'https://vk.com'
-        },
-        {
-            id: 102,
-            ownerId: -123456,
-            text: 'Серия кадров с прогулки по дворам: три ракурса одной лестницы.',
-            date: now - 10800,
-            likes: 97,
-            views: 3410,
-            photos: [
-                'https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=1080&q=80',
-                'https://images.unsplash.com/photo-1449824913935-59a10b8d2000?auto=format&fit=crop&w=900&q=80',
-                'https://images.unsplash.com/photo-1480714378408-67cf0d13bc1b?auto=format&fit=crop&w=900&q=80'
-            ],
-            vkUrl: 'https://vk.com'
-        },
-        {
-            id: 103,
-            ownerId: -123456,
-            text: 'Короткая заметка без фото для проверки фильтра «Только с фото».',
-            date: now - 18000,
-            likes: 11,
-            views: 420,
-            photos: [],
-            vkUrl: 'https://vk.com'
-        }
-    ];
 }
 
 function setNotice(message, isError = false) {
@@ -365,6 +321,50 @@ function renderFeed() {
     }
 }
 
+function fetchVkDirectJsonp(query, count, token) {
+    return new Promise((resolve, reject) => {
+        const callbackName = '__vkJsonpCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+        const script = document.createElement('script');
+
+        const cleanup = () => {
+            delete window[callbackName];
+            if (script.parentNode) script.parentNode.removeChild(script);
+        };
+
+        const timer = setTimeout(() => {
+            cleanup();
+            reject(new Error('VK_ERROR'));
+        }, 10000);
+
+        window[callbackName] = (data) => {
+            clearTimeout(timer);
+            cleanup();
+            if (!data || data.error) {
+                reject(new Error('VK_ERROR'));
+                return;
+            }
+            resolve(data);
+        };
+
+        const params = new URLSearchParams({
+            q: query,
+            count: String(count),
+            access_token: token,
+            v: '5.199',
+            callback: callbackName
+        });
+
+        script.src = `https://api.vk.com/method/newsfeed.search?${params.toString()}`;
+        script.onerror = () => {
+            clearTimeout(timer);
+            cleanup();
+            reject(new Error('VK_ERROR'));
+        };
+
+        document.body.appendChild(script);
+    });
+}
+
 async function fetchPosts() {
     if (state.isLoading) return;
     state.isLoading = true;
@@ -372,30 +372,30 @@ async function fetchPosts() {
     els.refreshFeedBtn.textContent = 'Загрузка...';
 
     try {
-        let normalized = [];
+        if (!navigator.onLine) {
+            throw new Error('OFFLINE');
+        }
 
-        if (CONFIG.USE_MOCK_DATA) {
-            await new Promise(resolve => setTimeout(resolve, 250));
-            normalized = normalizePosts(getMockPosts());
-        } else {
-            if (!CONFIG.VK_PROXY_URL) {
-                throw new Error('NO_PROXY');
-            }
-            if (!navigator.onLine) {
-                throw new Error('OFFLINE');
-            }
+        let data;
+        const hasToken = CONFIG.VK_SERVICE_TOKEN && CONFIG.VK_SERVICE_TOKEN !== 'ВСТАВЬ_СЮДА_СВОЙ_КЛЮЧ';
 
+        if (hasToken) {
+            data = await fetchVkDirectJsonp(CONFIG.SEARCH_TAG, 50, CONFIG.VK_SERVICE_TOKEN);
+        } else if (CONFIG.VK_PROXY_URL) {
             const url = `${CONFIG.VK_PROXY_URL}?q=${encodeURIComponent(CONFIG.SEARCH_TAG)}&count=50`;
             const response = await fetch(url);
             if (!response.ok) {
                 throw new Error('VK_ERROR');
             }
-            const data = await response.json();
-            const rawItems = Array.isArray(data)
-                ? data
-                : (data.items || (data.response && data.response.items) || []);
-            normalized = normalizePosts(rawItems);
+            data = await response.json();
+        } else {
+            throw new Error('NO_KEY');
         }
+
+        const rawItems = Array.isArray(data)
+            ? data
+            : (data.items || (data.response && data.response.items) || []);
+        const normalized = normalizePosts(rawItems);
 
         state.posts = normalized;
         state.updatedAt = new Date().toISOString();
@@ -404,10 +404,10 @@ async function fetchPosts() {
     } catch (err) {
         if (!navigator.onLine || err.message === 'OFFLINE') {
             setNotice('Нет связи с сетью. Проверь подключение и попробуй снова.', true);
-        } else if (err.message === 'NO_PROXY') {
-            setNotice('Не указан адрес прокси для VK API. Настрой VK_PROXY_URL в feed.js или включи тестовые данные.', true);
+        } else if (err.message === 'NO_KEY') {
+            setNotice('Вставь свой ключ в VK_SERVICE_TOKEN в начале файла feed.js.', true);
         } else {
-            setNotice('ВКонтакте временно не отдал записи. Попробуй обновить чуть позже.', true);
+            setNotice('ВКонтакте временно не отдал записи. Проверь ключ или попробуй обновить позже.', true);
         }
         renderFeed();
     } finally {
