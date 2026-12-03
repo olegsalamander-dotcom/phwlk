@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fotoprogulka-04.12.2026-v02';
+const CACHE_NAME = 'fotoprogulka-04.12.2026-v06';
 const ASSETS = [
   './',
   './index.html',
@@ -7,7 +7,6 @@ const ASSETS = [
   './style_2.css',
   './app.js',
   './feed.js',
-  './bg-switcher.js',
   './manifest.json',
   './background.jpg',
   './background2.jpg',
