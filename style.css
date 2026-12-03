@@ -20,7 +20,7 @@ body {
     margin: 0; 
     font-family: var(--font-mono); 
     background-color: var(--bg); 
-    background-image: linear-gradient(rgba(28, 28, 31, 0.72), rgba(28, 28, 31, 0.72)), url("background3.jpg");
+    background-image: linear-gradient(rgba(28, 28, 31, 0.72), rgba(28, 28, 31, 0.72)), url("background2.jpg");
     background-size: auto 100dvh;
     background-position: center top;
     background-repeat: no-repeat;
