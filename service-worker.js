@@ -1,9 +1,12 @@
-const CACHE_NAME = 'fotoprogulka-03.12.2026-v12'; 
+const CACHE_NAME = 'fotoprogulka-03.12.2026-v13';
 const ASSETS = [
   './',
   './index.html',
+  './feed.html',
   './style.css',
+  './style_2.css',
   './app.js',
+  './feed.js',
   './manifest.json',
   './background.jpg',
   './background2.jpg',
