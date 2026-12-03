@@ -16,6 +16,8 @@
 <body>
 
 <div class="app feed-app">
+    <div class="bg-switcher" id="bgSwitcher" aria-label="Выбор фона"></div>
+
     <h1 id="copyTagHeading" class="copyable-heading" title="Нажми, чтобы скопировать #гуляйснимай">#ГУЛЯЙСНИМАЙ</h1>
 
     <nav class="page-nav" aria-label="Навигация по разделам">
@@ -50,6 +52,9 @@
     </div>
 </div>
 
+<!-- Кнопка скролла вверх страницы -->
+<button type="button" class="scroll-top-btn" id="scrollTopBtn" aria-label="Наверх" hidden>↑ Наверх</button>
+
 <!-- Внутренний просмотрщик фото поста -->
 <div class="lightbox" id="lightbox" hidden aria-modal="true" role="dialog">
     <div class="lightbox-top">
@@ -66,6 +71,7 @@
 <!-- Всплывающая подсказка -->
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="bg-switcher.js"></script>
 <script src="feed.js"></script>
 </body>
 </html>
