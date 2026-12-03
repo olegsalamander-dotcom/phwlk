@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fotoprogulka-03.12.2026-v08'; 
+const CACHE_NAME = 'fotoprogulka-03.12.2026-v09'; 
 const ASSETS = [
   './',
   './index.html',
@@ -6,6 +6,8 @@ const ASSETS = [
   './app.js',
   './manifest.json',
   './background.jpg'
+  './background2.jpg'
+  './background3.jpg'
 ];
 
 self.addEventListener('install', (event) => {
