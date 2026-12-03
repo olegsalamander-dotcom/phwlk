@@ -21,7 +21,7 @@ body {
     margin: 0; 
     font-family: var(--font-mono); 
     background-color: var(--bg); 
-    background-image: linear-gradient(rgba(28, 28, 31, 0.72), rgba(28, 28, 31, 0.72)), url("background2.jpg");
+    background-image: linear-gradient(rgba(28, 28, 31, 0.72), rgba(28, 28, 31, 0.72)), url("background.jpg");
     background-size: auto 100dvh;
     background-position: center top;
     background-repeat: no-repeat;
@@ -37,13 +37,56 @@ body {
 .app { width: 100%; max-width: 400px; padding: 24px; margin: auto 0; box-sizing: border-box; }
 .feed-app { max-width: 460px; align-self: flex-start; }
 
+/* Верхний текстовый переключатель фона */
+.bg-switcher {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px;
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-bottom: 8px;
+    line-height: 1.4;
+}
+
+.bg-switcher-label {
+    color: var(--text-dim);
+    margin-right: 4px;
+}
+
+.bg-option-btn {
+    background: none;
+    border: none;
+    padding: 0;
+    margin: 0;
+    color: var(--text-dim);
+    font-size: 11px;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.bg-option-btn:hover {
+    color: var(--text);
+}
+
+.bg-option-btn.active {
+    color: var(--text-dim);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.bg-switcher-sep {
+    color: var(--text-dim);
+    margin-right: 4px;
+}
+
 h1 { 
     font-family: var(--font-mono);
     font-size: 24px; 
     font-weight: 700; 
     text-transform: none; 
     letter-spacing: -0.5px; 
-    margin-top: 10px;
+    margin-top: 4px;
     margin-bottom: 14px; 
     text-align: left; 
     color: var(--text); 
@@ -415,6 +458,27 @@ input[type=range]::-moz-range-thumb { pointer-events: all; width: 14px; height: 
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.4px;
+}
+
+/* Кнопка скролла вверх */
+.scroll-top-btn {
+    position: fixed;
+    right: 16px;
+    bottom: 20px;
+    background: var(--panel);
+    color: var(--text-dim);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 9px 12px;
+    font-size: 11px;
+    cursor: pointer;
+    z-index: 900;
+    transition: color 0.2s, border-color 0.2s;
+}
+
+.scroll-top-btn:hover {
+    color: var(--text);
+    border-color: var(--text-dim);
 }
 
 /* Внутренний просмотрщик */
