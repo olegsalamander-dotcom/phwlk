@@ -7,14 +7,14 @@
     --text: #ffffff; 
     --text-dim: #7c7c85; 
     --border: #323237;
-    --font-serif: "Palatino", "Palatino Linotype", "Palladio", "Garamond", "Book Antiqua", serif;
-    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    --font-mono: "SF Mono", Monaco, Consolas, monospace;
+    --font-serif: "SF Mono", Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    --font-sans: "SF Mono", Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    --font-mono: "SF Mono", Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 }
 
 body { 
     margin: 0; 
-    font-family: var(--font-sans); 
+    font-family: var(--font-mono); 
     background-color: var(--bg); 
     background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.055'/%3E%3C/svg%3E");
     color: var(--text); 
@@ -28,26 +28,16 @@ body {
 .app { width: 100%; max-width: 400px; padding: 24px; margin: auto 0; box-sizing: border-box; }
 
 h1 { 
-    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    font-size: 34px; 
+    font-family: var(--font-mono);
+    font-size: 30px; 
     font-weight: 850; /* Максимально жирный, плакатный вес букв */
     text-transform: none; 
-    letter-spacing: -1.2px; /* Сильное сближение букв для создания эффекта единого логотипа */
+    letter-spacing: -0.6px; 
     margin-top: 10px;
     margin-bottom: 24px; 
     text-align: center; 
     color: var(--text); 
-    
-    /* Магия для iOS/Mac: переключает стандартный шрифт San Francisco в округлый режим */
     font-variant-numeric: lining-nums;
-    font-feature-settings: "ss01", "ss02";
-}
-
-/* Специальный хак для Apple-устройств, активирующий скругленный системный шрифт */
-@supports (font-variant-caps: tabular-nums) {
-    h1 {
-        font-family: .SFNS-Rounded, .AppleSystemUIFontRounded, system-ui, sans-serif;
-    }
 }
 
 .instruction { font-size: 13px; color: var(--text-dim); text-align: left; margin-bottom: 30px; line-height: 1.6; }
@@ -86,7 +76,7 @@ button#btn {
     padding: 18px; 
     border: none; 
     border-radius: 4px; 
-    font-family: var(--font-sans);
+    font-family: var(--font-mono);
     font-weight: 700; 
     font-size: 14px; 
     text-transform: uppercase;
@@ -112,6 +102,7 @@ button#btn:active { opacity: 0.9; }
     border: 1px solid var(--border); 
     border-radius: 4px; 
     color: var(--text-dim); 
+    font-family: var(--font-mono);
     font-size: 10px; 
     font-weight: 700; 
     cursor: pointer; 
@@ -146,7 +137,7 @@ input[type=range]::-moz-range-thumb { pointer-events: all; width: 14px; height: 
 a[href^="#"]:not([href="#"]) { color: var(--text); text-decoration: none; font-weight: 600; border-bottom: 1px dotted var(--text); }
 
 .instruction-details { border: 1px solid var(--border); border-radius: 4px; background: var(--panel); margin-top: 20px; margin-bottom: 25px; padding: 14px; transition: all 0.3s; }
-.instruction-summary { font-size: 12px; font-weight: 700; color: var(--text); cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; user-select: none; text-transform: uppercase; letter-spacing: 0.5px; }
+.instruction-summary { font-family: var(--font-mono); font-size: 12px; font-weight: 700; color: var(--text); cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; user-select: none; text-transform: uppercase; letter-spacing: 0.5px; }
 .instruction-summary::after { content: '▾'; color: var(--text-dim); transition: transform 0.2s; font-size: 14px; }
 .instruction-details[open] .instruction-summary::after { transform: rotate(180deg); }
 .instruction-full-text { font-size: 13px; color: var(--text-dim); line-height: 1.6; margin-top: 12px; border-top: 1px solid var(--border); padding-top: 12px; }
@@ -162,10 +153,13 @@ a[href^="#"]:not([href="#"]) { color: var(--text); text-decoration: none; font-w
     color: var(--text-dim); 
     border: 1px solid var(--border); 
     border-radius: 4px;
-    font-family: var(--font-sans);
+    font-family: var(--font-mono);
     letter-spacing: 0.5px;
 }
 #clearCacheBtn:active { background: var(--border); color: var(--text); }
 
-touch-action: manipulation;
+button, input {
+    font-family: var(--font-mono);
+}
+
 [hidden] { display: none !important; }
