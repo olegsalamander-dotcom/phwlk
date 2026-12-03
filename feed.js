@@ -1,5 +1,5 @@
 const CONFIG = {
-    SEARCH_TAG: '#фото',          // Тестовый тег; при запуске замени на '#гуляйснимай'
+    SEARCH_TAG: '#трамвай',          // Тестовый тег; при запуске замени на '#гуляйснимай'
     COPY_TAG: '#гуляйснимай',    // Всегда копируется этот тег даже при тестах
     VK_PROXY_URL: '',            // URL твоего Cloudflare Worker / прокси, например: 'https://your-worker.workers.dev'
     USE_MOCK_DATA: true,         // Поставь false, когда подключишь VK_PROXY_URL
