@@ -29,6 +29,7 @@ const els = {
     feedMetaBar: document.getElementById('feedMetaBar'),
     feedNotice: document.getElementById('feedNotice'),
     feedList: document.getElementById('feedList'),
+    scrollTopBtn: document.getElementById('scrollTopBtn'),
     lightbox: document.getElementById('lightbox'),
     lightboxImg: document.getElementById('lightboxImg'),
     lightboxCounter: document.getElementById('lightboxCounter'),
@@ -417,6 +418,27 @@ async function fetchPosts() {
     }
 }
 
+/* Кнопка прокрутки вверх */
+function getScrollTopValue() {
+    return Math.max(
+        window.scrollY || 0,
+        window.pageYOffset || 0,
+        document.documentElement.scrollTop || 0,
+        document.body.scrollTop || 0
+    );
+}
+
+function updateScrollTopButton() {
+    if (!els.scrollTopBtn) return;
+    els.scrollTopBtn.classList.toggle('visible', getScrollTopValue() > 220);
+}
+
+function scrollToTopSmooth() {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    document.documentElement.scrollTo?.({ top: 0, behavior: 'smooth' });
+    document.body.scrollTo?.({ top: 0, behavior: 'smooth' });
+}
+
 /* Внутренний просмотрщик */
 function openLightbox(photos, startIndex) {
     if (!Array.isArray(photos) || photos.length === 0) return;
@@ -474,6 +496,13 @@ els.refreshFeedBtn.addEventListener('click', () => {
     fetchPosts();
 });
 
+if (els.scrollTopBtn) {
+    els.scrollTopBtn.addEventListener('click', scrollToTopSmooth);
+}
+
+window.addEventListener('scroll', updateScrollTopButton, { passive: true });
+document.addEventListener('scroll', updateScrollTopButton, { passive: true, capture: true });
+
 els.lightboxClose.addEventListener('click', closeLightbox);
 els.lightboxPrev.addEventListener('click', (e) => {
     e.stopPropagation();
@@ -508,4 +537,5 @@ document.addEventListener('keydown', (e) => {
 /* Старт при открытии страницы */
 loadSavedState();
 renderFeed();
+updateScrollTopButton();
 fetchPosts();
