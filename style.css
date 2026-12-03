@@ -138,7 +138,7 @@ input[type=range]::-moz-range-thumb { pointer-events: all; width: 14px; height: 
 
 #timerDisplay { font-family: var(--font-mono); }
 
-.footer { margin-top: 35px; text-align: center; font-size: 11px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.5px; }
+.footer { margin-top: 35px; text-align: center; font-size: 10px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.5px; }
 .footer a { color: var(--text); text-decoration: underline; margin: 0 8px; }
 .links { margin-top: 8px; text-align: left; font-size: 12px; color: var(--text-dim); line-height: 1.6; }
 .links a { color: var(--text); text-decoration: underline; }
