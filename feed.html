@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <link rel="manifest" href="manifest.json">
+    
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Гуляй - снимай">
+    
+    <title>#ГУЛЯЙСНИМАЙ — Поток</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app feed-app">
+    <h1 id="copyTagHeading" class="copyable-heading" title="Нажми, чтобы скопировать #гуляйснимай">#ГУЛЯЙСНИМАЙ</h1>
+
+    <nav class="page-nav" aria-label="Навигация по разделам">
+        <a href="index.html" class="nav-btn">Прогулка</a>
+        <a href="feed.html" class="nav-btn active">Поток</a>
+    </nav>
+
+    <div class="feed-controls">
+        <div class="sort-switch" role="group" aria-label="Сортировка ленты">
+            <button type="button" class="sort-btn active" id="sortNewBtn" data-sort="new">Новые</button>
+            <button type="button" class="sort-btn" id="sortPopularBtn" data-sort="popular">Популярные</button>
+        </div>
+
+        <div class="feed-actions-row">
+            <label class="photo-filter-label" for="onlyPhotosToggle">
+                <input type="checkbox" id="onlyPhotosToggle" checked>
+                <span>Только с фото</span>
+            </label>
+
+            <button type="button" class="refresh-btn" id="refreshFeedBtn">Обновить</button>
+        </div>
+
+        <div class="feed-meta-bar" id="feedMetaBar">Тег поиска: — · Обновлено: —</div>
+    </div>
+
+    <div id="feedNotice" class="feed-notice" hidden></div>
+    <div id="feedList" class="feed-list"></div>
+
+    <div class="footer">
+        <div>Автор: Олег Романов</div>
+        <div style="margin-top: 8px;">v1.0</div>
+    </div>
+</div>
+
+<!-- Внутренний просмотрщик фото поста -->
+<div class="lightbox" id="lightbox" hidden aria-modal="true" role="dialog">
+    <div class="lightbox-top">
+        <span id="lightboxCounter">1 / 1</span>
+        <button type="button" class="lightbox-close" id="lightboxClose" aria-label="Закрыть просмотрщик">✕</button>
+    </div>
+    <div class="lightbox-stage" id="lightboxStage">
+        <button type="button" class="lightbox-nav prev" id="lightboxPrev" aria-label="Предыдущее фото">‹</button>
+        <img id="lightboxImg" src="" alt="">
+        <button type="button" class="lightbox-nav next" id="lightboxNext" aria-label="Следующее фото">›</button>
+    </div>
+</div>
+
+<!-- Всплывающая подсказка -->
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="feed.js"></script>
+</body>
+</html>
