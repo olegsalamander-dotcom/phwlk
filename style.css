@@ -28,7 +28,7 @@ html, body {
 
 body { 
     background-color: var(--bg); 
-    background-image: linear-gradient(rgba(14, 14, 16, 0.84), rgba(14, 14, 16, 0.88)), url("background.jpg");
+    background-image: linear-gradient(rgba(14, 14, 16, 0.84), rgba(14, 14, 16, 0.88)), url("background2.jpg");
     background-size: auto 100dvh;
     background-position: center top;
     background-repeat: no-repeat;
@@ -50,23 +50,13 @@ body {
 
 /* Шапка */
 .app-header {
-    margin-bottom: 22px;
-    padding-bottom: 16px;
-    border-bottom: 1px solid var(--border);
-}
-
-.app-kicker {
-    font-size: 10px;
-    letter-spacing: 1.6px;
-    color: var(--text-dim);
-    margin-bottom: 6px;
-    text-transform: uppercase;
+    margin-bottom: 20px;
 }
 
 h1 { 
-    font-size: 22px; 
+    font-size: 24px; 
     font-weight: 700; 
-    letter-spacing: 0.4px; 
+    letter-spacing: -0.5px; 
     margin: 0; 
     text-align: left; 
     color: var(--text); 
