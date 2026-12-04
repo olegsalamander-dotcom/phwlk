@@ -190,7 +190,7 @@ btn.onclick = () => {
         document.getElementById('modesBlock').style.pointerEvents = "none";
         
         state = 'walk'; running = true;
-        btn.className = "state-walk"; // Меняем класс на ходьбу
+        btn.className = "state-walk";
         document.getElementById('btnText').textContent = "СТОП";
         startBackgroundAudio(); 
         playSignal('start');
@@ -226,14 +226,14 @@ function triggerShot() {
     state = 'shot';
     playSignal('shot');
     document.getElementById('status').textContent = "ДЕЛАЙ КАДР!";
-    btn.className = "state-shot"; // Переключаем на фазу кадра
+    btn.className = "state-shot";
     worker.postMessage({ action: 'start', endTime: Date.now() + 60000, phase: 'shot' });
 }
 
 function nextPhase() {
     state = 'walk';
     playSignal('walk');
-    btn.className = "state-walk"; // Возвращаем фазу ходьбы
+    btn.className = "state-walk";
     document.getElementById('btnText').textContent = "СТОП";
     cycle();
 }
