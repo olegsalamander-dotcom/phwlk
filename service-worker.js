@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fotoprogulka-04.12.2026-v28'; 
+const CACHE_NAME = 'fotoprogulka-04.12.2026-v29'; 
 const ASSETS = [
   './',
   './index.html',
