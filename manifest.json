@@ -13,7 +13,7 @@
       "type": "image/png"
     },
     {
-      "src": "icon-192.png",
+      "src": "icon-192.png?v=2",
       "sizes": "512x512",
       "type": "image/png"
     }
