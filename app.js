@@ -215,10 +215,20 @@ btn.onpointerup = btn.onpointerleave = () => { clearInterval(holdTimer); prog.st
 function cycle() {
     if (!running) return;
     let minVal = +document.getElementById('minR').value, maxVal = +document.getElementById('maxR').value;
-    let randomUnits = Math.floor(Math.random() * (maxVal - minVal + 1) + minVal);
-    let endTime = Date.now() + randomUnits * (isMinutes ? 60 : 1) * 1000;
+
+    const stepSec = 30; // Шаг вариативности: 30 или 15 секунд
+    const unitSec = isMinutes ? 60 : 1;
+    const minTotalSec = minVal * unitSec;
+    const maxTotalSec = maxVal * unitSec;
+
+    const minSteps = Math.ceil(minTotalSec / stepSec);
+    const maxSteps = Math.max(minSteps, Math.floor(maxTotalSec / stepSec));
+    const randomStep = Math.floor(Math.random() * (maxSteps - minSteps + 1) + minSteps);
+    const delaySec = Math.min(maxTotalSec, Math.max(minTotalSec, randomStep * stepSec));
+
+    let endTime = Date.now() + delaySec * 1000;
     document.getElementById('status').textContent = "Идёт прогулка";
-    lastBeepTime = 0; 
+    lastBeepTime = 0;
     worker.postMessage({ action: 'start', endTime: endTime, phase: 'walk' });
 }
 
