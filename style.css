@@ -29,10 +29,10 @@ html, body {
 body { 
     background-color: var(--bg); 
     background-image: linear-gradient(rgba(14, 14, 16, 0.84), rgba(14, 14, 16, 0.88)), url("background.jpg");
-    background-size: auto 100dvh;
-    background-position: center top;
+    background-size: cover;
+    background-position: center center;
     background-repeat: no-repeat;
-    background-attachment: fixed;
+    background-attachment: scroll;
     color: var(--text); 
     display: flex; 
     justify-content: center; 
