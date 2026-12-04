@@ -1,26 +1,34 @@
 :root { 
-    --bg: #1c1c1f; 
-    --panel: #232326; 
-    --accent: #d92d20; 
-    --accent-walk: #851c14;
-    --accent-shot: #ef3b2f;
-    --text: #ffffff; 
-    --text-dim: #7c7c85; 
-    --border: #323237;
-    --font-serif: "SF Mono", Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-    --font-sans: "SF Mono", Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    --bg: #121214; 
+    --surface: rgba(24, 24, 27, 0.86);
+    --surface-hover: rgba(32, 32, 36, 0.92);
+    --accent: #b8332a; 
+    --accent-hover: #c63b31;
+    --accent-walk: #27272b;
+    --accent-shot: #9e2a22;
+    --text: #ececef; 
+    --text-muted: #9898a2;
+    --text-dim: #66666f; 
+    --border: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.16);
     --font-mono: "SF Mono", Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    --radius: 6px;
 }
 
 *, *::before, *::after {
     font-family: var(--font-mono) !important;
+    box-sizing: border-box;
+}
+
+html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100dvh;
 }
 
 body { 
-    margin: 0; 
-    font-family: var(--font-mono); 
     background-color: var(--bg); 
-    background-image: linear-gradient(rgba(28, 28, 31, 0.72), rgba(28, 28, 31, 0.72)), url("background.jpg");
+    background-image: linear-gradient(rgba(14, 14, 16, 0.84), rgba(14, 14, 16, 0.88)), url("background2.jpg");
     background-size: auto 100dvh;
     background-position: center top;
     background-repeat: no-repeat;
@@ -29,146 +37,416 @@ body {
     display: flex; 
     justify-content: center; 
     align-items: center; 
-    min-height: 100dvh; 
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
 }
 
-.app { width: 100%; max-width: 400px; padding: 24px; margin: auto 0; box-sizing: border-box; }
+.app { 
+    width: 100%; 
+    max-width: 400px; 
+    padding: 28px 22px 24px; 
+    margin: auto 0; 
+}
+
+/* Шапка */
+.app-header {
+    margin-bottom: 22px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+}
+
+.app-kicker {
+    font-size: 10px;
+    letter-spacing: 1.6px;
+    color: var(--text-dim);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+}
 
 h1 { 
-    font-family: var(--font-mono);
-    font-size: 24px; 
+    font-size: 22px; 
     font-weight: 700; 
-    text-transform: none; 
-    letter-spacing: -0.5px; 
-    margin-top: 10px;
-    margin-bottom: 24px; 
+    letter-spacing: 0.4px; 
+    margin: 0; 
     text-align: left; 
     color: var(--text); 
     font-variant-numeric: lining-nums;
 }
 
-.instruction { font-size: 13px; color: var(--text-dim); text-align: left; margin-bottom: 30px; line-height: 1.6; }
+/* Описание */
+.instruction { 
+    font-size: 12.5px; 
+    color: var(--text-muted); 
+    text-align: left; 
+    margin: 0 0 24px 0; 
+    line-height: 1.65; 
+}
+
+/* Переключатель режимов */
+.modes-container { 
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px; 
+    margin-bottom: 16px; 
+    transition: opacity 0.3s ease; 
+}
+
+.mode-btn { 
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 6px; 
+    background: var(--surface); 
+    border: 1px solid var(--border); 
+    border-radius: var(--radius); 
+    color: var(--text-dim); 
+    cursor: pointer; 
+    text-align: center; 
+    transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease; 
+    user-select: none; 
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+
+.mode-btn:hover {
+    border-color: var(--border-strong);
+    color: var(--text-muted);
+}
+
+.mode-btn.active { 
+    background: rgba(184, 51, 42, 0.12); 
+    border-color: rgba(184, 51, 42, 0.65); 
+    color: var(--text); 
+}
+
+.mode-title {
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+}
+
+.mode-sub { 
+    display: block; 
+    font-size: 9.5px; 
+    font-weight: 400; 
+    color: var(--text-dim); 
+    margin-top: 4px; 
+}
+
+.mode-btn.active .mode-sub { 
+    color: var(--text-muted); 
+}
+
+/* Блок статуса */
+.status-box {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 14px 16px; 
+    border: 1px solid var(--border); 
+    border-radius: var(--radius); 
+    background: var(--surface);
+    margin-bottom: 14px; 
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+
+.status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--text-dim);
+    flex-shrink: 0;
+    transition: background-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.status-box:has(+ button#btn.state-walk) .status-dot {
+    background: #8e8e98;
+}
+
+.status-box:has(+ button#btn.state-shot) .status-dot {
+    background: var(--accent);
+    box-shadow: 0 0 8px rgba(184, 51, 42, 0.7);
+}
+
+.status { 
+    text-align: center; 
+    font-size: 11px; 
+    font-weight: 600; 
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+}
+
+/* Главная кнопка */
+button#btn { 
+    width: 100%; 
+    padding: 17px 16px; 
+    border: 1px solid transparent; 
+    border-radius: var(--radius); 
+    font-weight: 700; 
+    font-size: 13px; 
+    text-transform: uppercase;
+    letter-spacing: 1.8px;
+    cursor: pointer; 
+    position: relative; 
+    overflow: hidden; 
+    color: var(--text); 
+    transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.1s ease; 
+}
+
+button#btn.state-idle { 
+    background: var(--accent); 
+    border-color: rgba(255, 255, 255, 0.08);
+}
+
+button#btn.state-idle:hover {
+    background: var(--accent-hover);
+}
+
+button#btn.state-walk { 
+    background: var(--accent-walk); 
+    border-color: var(--border-strong);
+    color: var(--text-muted);
+}
+
+button#btn.state-shot { 
+    background: var(--accent-shot); 
+    border-color: rgba(255, 255, 255, 0.18);
+    color: #ffffff; 
+}
+
+button#btn:active { 
+    transform: scale(0.992); 
+}
+
+.hold-progress { 
+    position: absolute; 
+    left: 0; 
+    bottom: 0; 
+    height: 3px; 
+    background: var(--accent); 
+    width: 0%; 
+    pointer-events: none; 
+}
 
 .instruction2 { 
     font-size: 10px; 
     color: var(--text-dim); 
     text-align: center; 
     margin-top: 10px;
-    margin-bottom: 20px; 
-    line-height: 1.6; 
+    margin-bottom: 18px; 
+    line-height: 1.5; 
     text-transform: uppercase; 
-    letter-spacing: 0.5px; 
+    letter-spacing: 0.8px; 
     visibility: hidden; 
     opacity: 0;
-    transition: opacity 0.2s, visibility 0.2s;
+    transition: opacity 0.2s ease, visibility 0.2s ease;
 }
 
-.status { 
-    padding: 16px; 
-    border: 1px solid var(--border); 
-    border-radius: 4px; 
-    background: var(--panel);
-    text-align: center; 
-    margin-bottom: 20px; 
-    font-family: var(--font-mono);
-    font-size: 11px; 
-    font-weight: 600; 
-    text-transform: uppercase;
-    letter-spacing: 1px;
-}
-
-/* Стилизация состояний главной кнопки на благородных оттенках */
-button#btn { 
-    width: 100%; 
+/* Скрытая панель ручной настройки */
+.panel { 
     padding: 18px; 
-    border: none; 
-    border-radius: 4px; 
-    font-family: var(--font-mono);
-    font-weight: 700; 
-    font-size: 14px; 
-    text-transform: uppercase;
-    letter-spacing: 1.5px;
-    cursor: pointer; 
-    position: relative; 
-    overflow: hidden; 
-    color: white; 
-    transition: background-color 0.3s, opacity 0.2s, color 0.3s; 
-}
-button#btn.state-idle { background: var(--accent); }
-button#btn.state-walk { background: var(--accent-walk); }
-button#btn.state-shot { background: var(--accent-shot); color: #fff; }
-button#btn:active { opacity: 0.9; }
-
-.hold-progress { position: absolute; left: 0; top: 0; height: 100%; background: rgba(0, 0, 0, 0.25); width: 0%; pointer-events: none; }
-
-.modes-container { display: flex; gap: 8px; margin-bottom: 20px; transition: opacity 0.3s; }
-.mode-btn { 
-    flex: 1; 
-    padding: 12px 4px; 
-    background: var(--panel); 
+    border-radius: var(--radius); 
+    background: var(--surface); 
     border: 1px solid var(--border); 
-    border-radius: 4px; 
-    color: var(--text-dim); 
-    font-family: var(--font-mono);
-    font-size: 10px; 
-    font-weight: 700; 
-    cursor: pointer; 
-    text-align: center; 
-    transition: all 0.2s; 
-    user-select: none; 
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
+    margin-bottom: 18px;
 }
 
-.mode-btn.active { 
-    background: var(--accent); 
-    color: #ffffff; 
-    border-color: var(--accent); 
+.panel-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    margin-bottom: 14px;
+    color: var(--text-dim);
 }
-.mode-btn span { display: block; font-size: 8px; font-weight: 400; opacity: 0.6; margin-top: 4px; text-transform: none; letter-spacing: 0px; }
-.mode-btn.active span { color: #ffffff; opacity: 0.8; }
 
-.panel { padding: 20px; border-radius: 4px; background: var(--panel); border: 1px solid var(--border); margin-top: 0px; }
+#unitToggle {
+    cursor: pointer;
+    border-bottom: 1px dotted var(--text-dim);
+    user-select: none;
+}
 
-.slider-wrap { position: relative; height: 16px; margin-top: 15px; margin-bottom: 10px; }
-.track { position: absolute; width: 100%; height: 2px; background: var(--border); top: 7px; border-radius: 2px; }
-.track-fill { position: absolute; height: 2px; background: var(--text); top: 7px; border-radius: 2px; }
-.ticks { display: flex; justify-content: space-between; padding-top: 22px; font-size: 9px; color: var(--text-dim); font-family: var(--font-mono); }
+#val {
+    font-weight: 700;
+    color: var(--text);
+}
+
+.slider-wrap { position: relative; height: 16px; margin-top: 12px; margin-bottom: 8px; }
+.track { position: absolute; width: 100%; height: 2px; background: var(--border-strong); top: 7px; border-radius: 2px; }
+.track-fill { position: absolute; height: 2px; background: var(--text-muted); top: 7px; border-radius: 2px; }
+.ticks { display: flex; justify-content: space-between; padding-top: 22px; font-size: 9px; color: var(--text-dim); }
 
 input[type=range] { position: absolute; width: calc(100% + 16px); left: -8px; pointer-events: none; -webkit-appearance: none; background: none; margin: 0; }
-input[type=range]::-webkit-slider-thumb { pointer-events: all; width: 16px; height: 16px; border-radius: 50%; background: var(--text); cursor: pointer; -webkit-appearance: none; border: 2px solid var(--panel); }
-input[type=range]::-moz-range-thumb { pointer-events: all; width: 14px; height: 14px; border-radius: 50%; background: var(--text); cursor: pointer; border: 2px solid var(--panel); }
+input[type=range]::-webkit-slider-thumb { pointer-events: all; width: 14px; height: 14px; border-radius: 50%; background: var(--text); cursor: pointer; -webkit-appearance: none; border: 2px solid var(--bg); }
+input[type=range]::-moz-range-thumb { pointer-events: all; width: 12px; height: 12px; border-radius: 50%; background: var(--text); cursor: pointer; border: 2px solid var(--bg); }
 
-#timerDisplay { font-family: var(--font-mono); }
+#timerDisplay { 
+    text-align: center; 
+    margin-top: 14px; 
+    color: var(--text-dim); 
+    font-size: 11px; 
+}
 
-.footer { margin-top: 35px; text-align: center; font-size: 10px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.5px; }
-.footer a { color: var(--text); text-decoration: underline; margin: 0 8px; }
-.links { margin-top: 8px; text-align: left; font-size: 12px; color: var(--text-dim); line-height: 1.6; }
-.links a { color: var(--text); text-decoration: underline; }
+/* Спойлер инструкции */
+.instruction-details { 
+    border: 1px solid var(--border); 
+    border-radius: var(--radius); 
+    background: var(--surface); 
+    margin-top: 8px; 
+    margin-bottom: 24px; 
+    padding: 14px 16px; 
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    transition: border-color 0.2s ease; 
+}
 
-a[href^="#"]:not([href="#"]) { color: var(--text); text-decoration: none; font-weight: 600; border-bottom: 1px dotted var(--text); }
+.instruction-details:hover {
+    border-color: var(--border-strong);
+}
 
-.instruction-details { border: 1px solid var(--border); border-radius: 4px; background: var(--panel); margin-top: 20px; margin-bottom: 25px; padding: 14px; transition: all 0.3s; }
-.instruction-summary { font-family: var(--font-mono); font-size: 12px; font-weight: 700; color: var(--text); cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; user-select: none; text-transform: uppercase; letter-spacing: 0.5px; }
-.instruction-summary::after { content: '▾'; color: var(--text-dim); transition: transform 0.2s; font-size: 14px; }
-.instruction-details[open] .instruction-summary::after { transform: rotate(180deg); }
-.instruction-full-text { font-size: 13px; color: var(--text-dim); line-height: 1.6; margin-top: 12px; border-top: 1px solid var(--border); padding-top: 12px; }
-.instruction-full-text ul { margin: 8px 0; padding-left: 20px; }
-.instruction-full-text li { margin-bottom: 8px; }
+.instruction-summary { 
+    font-size: 11px; 
+    font-weight: 700; 
+    color: var(--text-muted); 
+    cursor: pointer; 
+    list-style: none; 
+    display: flex; 
+    justify-content: space-between; 
+    align-items: center; 
+    user-select: none; 
+    text-transform: uppercase; 
+    letter-spacing: 0.8px; 
+}
+
+.instruction-summary::-webkit-details-marker {
+    display: none;
+}
+
+.instruction-summary::after { 
+    content: '+'; 
+    color: var(--text-dim); 
+    font-size: 14px; 
+    font-weight: 400;
+}
+
+.instruction-details[open] .instruction-summary {
+    color: var(--text);
+}
+
+.instruction-details[open] .instruction-summary::after { 
+    content: '−'; 
+}
+
+.instruction-full-text { 
+    font-size: 12px; 
+    color: var(--text-muted); 
+    line-height: 1.65; 
+    margin-top: 14px; 
+    border-top: 1px solid var(--border); 
+    padding-top: 14px; 
+}
+
+.instruction-full-text p {
+    margin: 0 0 12px 0;
+}
+
+.instruction-full-text ul { 
+    margin: 10px 0 14px; 
+    padding-left: 16px; 
+}
+
+.instruction-full-text li { 
+    margin-bottom: 8px; 
+}
+
+.instruction-full-text strong {
+    color: var(--text);
+    font-weight: 700;
+}
+
+a[href^="#"]:not([href="#"]) { 
+    color: var(--text); 
+    text-decoration: none; 
+    font-weight: 600; 
+    border-bottom: 1px dotted var(--text-muted); 
+}
+
+.about-block {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+}
+
+.about-block p {
+    margin-top: 6px;
+}
+
+.links { 
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 8px; 
+    font-size: 12px; 
+}
+
+.links a { 
+    color: var(--text-muted); 
+    text-decoration: none;
+    border-bottom: 1px solid var(--border-strong);
+    align-self: flex-start;
+    padding-bottom: 1px;
+    transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.links a:hover {
+    color: var(--text);
+    border-color: var(--text);
+}
+
+/* Подвал и сброс кэша */
+.footer { 
+    margin-top: 12px; 
+    text-align: center; 
+}
 
 #clearCacheBtn { 
     width: 100%;
-    margin-top: 15px; 
-    padding: 12px; 
-    font-size: 12px; 
-    background: var(--panel); 
+    padding: 11px 14px; 
+    font-size: 11px; 
+    background: transparent; 
     color: var(--text-dim); 
     border: 1px solid var(--border); 
-    border-radius: 4px;
-    font-family: var(--font-mono);
-    letter-spacing: 0.5px;
+    border-radius: var(--radius);
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
 }
-#clearCacheBtn:active { background: var(--border); color: var(--text); }
+
+#clearCacheBtn:hover {
+    color: var(--text-muted);
+    border-color: var(--border-strong);
+    background: var(--surface);
+}
+
+#clearCacheBtn:active { 
+    color: var(--text); 
+}
+
+.footer-meta {
+    margin-top: 18px;
+    font-size: 10px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+}
+
+.footer-sep {
+    margin: 0 6px;
+}
 
 [hidden] { display: none !important; }
