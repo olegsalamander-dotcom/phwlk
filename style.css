@@ -144,24 +144,6 @@ h1 {
     -webkit-backdrop-filter: blur(8px);
 }
 
-.status-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--text-dim);
-    flex-shrink: 0;
-    transition: background-color 0.3s ease, box-shadow 0.3s ease;
-}
-
-.status-box:has(+ button#btn.state-walk) .status-dot {
-    background: #8e8e98;
-}
-
-.status-box:has(+ button#btn.state-shot) .status-dot {
-    background: var(--accent);
-    box-shadow: 0 0 8px rgba(184, 51, 42, 0.7);
-}
-
 .status { 
     text-align: center; 
     font-size: 11px; 
