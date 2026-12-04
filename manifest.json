@@ -3,8 +3,8 @@
   "short_name": "Гуляй - снимай",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#1c1c1f",
-  "theme_color": "#1c1c1f",
+  "background_color": "#121214",
+  "theme_color": "#121214",
   "orientation": "portrait",
   "icons": [
     {
