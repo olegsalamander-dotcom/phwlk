@@ -18,22 +18,36 @@ const unitToggle = document.getElementById('unitToggle');
 const clearCacheBtn = document.getElementById('clearCacheBtn');
 
 /* Принудительный сброс кэша приложения */
-clearCacheBtn.onclick = function() {
-    if (confirm('Приложение сбросит кэш и перезагрузится для загрузки последней версии. Продолжить?')) {
-        if ('caches' in window) {
-            caches.keys().then(function(names) {
-                return Promise.all(names.map(function(name) { return caches.delete(name); }));
-            }).then(function() {
+if (clearCacheBtn) {
+    clearCacheBtn.onclick = function() {
+        if (confirm('Приложение сбросит кэш и перезагрузится для загрузки последней версии. Продолжить?')) {
+            const finishReload = function() {
                 sessionStorage.clear();
                 location.reload();
-            }).catch(function() {
-                location.reload();
-            });
-        } else {
-            location.reload();
+            };
+
+            const unregisterSW = function() {
+                if ('serviceWorker' in navigator) {
+                    navigator.serviceWorker.getRegistrations().then(function(regs) {
+                        Promise.all(regs.map(function(r) { return r.unregister(); }))
+                            .then(finishReload)
+                            .catch(finishReload);
+                    }).catch(finishReload);
+                } else {
+                    finishReload();
+                }
+            };
+
+            if ('caches' in window) {
+                caches.keys().then(function(names) {
+                    return Promise.all(names.map(function(name) { return caches.delete(name); }));
+                }).then(unregisterSW).catch(unregisterSW);
+            } else {
+                unregisterSW();
+            }
         }
-    }
-};
+    };
+}
 
 /* Переключение пресетов (режимов прогулки) */
 function setPreset(min, max, activeId) {
@@ -60,7 +74,9 @@ let running = false;
 let isMinutes = true;
 let lastBeepTime = 0;
 let holdTimer = null;
+let holdStartTime = 0;
 let holdCompleted = false;
+let skipShotOnClick = false;
 
 if (holdRingCircle) {
     holdRingCircle.style.strokeDasharray = RING_CIRCUMFERENCE;
@@ -74,6 +90,7 @@ function setRingProgress(ratio) {
 }
 
 function syncButtonAppearance() {
+    if (!btn) return;
     if (state === 'idle') {
         btn.className = 'state-idle';
         btn.setAttribute('aria-label', 'Старт');
@@ -86,7 +103,7 @@ function syncButtonAppearance() {
         if (stopInstr) stopInstr.classList.add('is-visible');
     } else if (state === 'shot') {
         btn.className = 'state-shot';
-        btn.setAttribute('aria-label', 'Следующий цикл');
+        btn.setAttribute('aria-label', 'Кадр сделан');
         if (btnIcon) btnIcon.innerHTML = ICON_NEXT;
         if (stopInstr) stopInstr.classList.add('is-visible');
     }
@@ -275,7 +292,7 @@ function updateUI() {
 
     if (fill) {
         const minP = (min.value - min.min) / (min.max - min.min) * 100;
-        const maxP = (max.value - max.min) / (max.max - max.min) * 100;
+        const maxP = (max.value - max.min) / (max.max - min.min) * 100;
         fill.style.left = minP + '%';
         fill.style.width = (maxP - minP) + '%';
     }
@@ -295,58 +312,74 @@ updateUI();
 function cancelHold() {
     clearInterval(holdTimer);
     holdTimer = null;
+    holdStartTime = 0;
     setRingProgress(0);
 }
 
-btn.onpointerdown = function() {
-    holdCompleted = false;
+if (btn) {
+    btn.onpointerdown = function() {
+        holdCompleted = false;
+        skipShotOnClick = false;
 
-    if (state === 'idle') {
-        const modesBlock = document.getElementById('modesBlock');
-        if (modesBlock) {
-            modesBlock.style.opacity = '0.4';
-            modesBlock.style.pointerEvents = 'none';
+        if (state === 'idle') {
+            const modesBlock = document.getElementById('modesBlock');
+            if (modesBlock) {
+                modesBlock.style.opacity = '0.4';
+                modesBlock.style.pointerEvents = 'none';
+            }
+
+            state = 'walk';
+            running = true;
+            syncButtonAppearance();
+            startBackgroundAudio();
+            playSignal('start');
+            cycle();
+            return;
         }
 
-        state = 'walk';
-        running = true;
-        syncButtonAppearance();
-        startBackgroundAudio();
-        playSignal('start');
-        cycle();
-        return;
-    }
+        cancelHold();
+        holdStartTime = Date.now();
+        holdTimer = setInterval(function() {
+            const elapsed = Date.now() - holdStartTime;
+            setRingProgress(elapsed / HOLD_STOP_DURATION_MS);
 
-    const start = Date.now();
-    cancelHold();
-    holdTimer = setInterval(function() {
-        const elapsed = Date.now() - start;
-        const ratio = elapsed / HOLD_STOP_DURATION_MS;
-        setRingProgress(ratio);
+            if (elapsed >= HOLD_STOP_DURATION_MS) {
+                holdCompleted = true;
+                cancelHold();
+                running = false;
+                worker.postMessage({ action: 'stop' });
+                stopBackgroundAudio();
+                location.reload();
+            }
+        }, 30);
+    };
 
-        if (elapsed >= HOLD_STOP_DURATION_MS) {
-            holdCompleted = true;
-            cancelHold();
-            running = false;
+    btn.onpointerup = function() {
+        const wasHolding = Boolean(holdTimer);
+        cancelHold();
+
+        if (!holdCompleted && wasHolding && state === 'shot') {
+            skipShotOnClick = true;
             worker.postMessage({ action: 'stop' });
-            stopBackgroundAudio();
-            location.reload();
+            nextPhase();
         }
-    }, 30);
-};
+    };
 
-btn.onpointerup = function() {
-    const wasHolding = Boolean(holdTimer);
-    cancelHold();
+    btn.onclick = function() {
+        if (skipShotOnClick) {
+            skipShotOnClick = false;
+            return;
+        }
+        if (!holdCompleted && running && state === 'shot') {
+            worker.postMessage({ action: 'stop' });
+            nextPhase();
+        }
+    };
 
-    if (!holdCompleted && wasHolding && state === 'shot') {
-        nextPhase();
-    }
-};
-
-btn.onpointercancel = btn.onpointerleave = function() {
-    cancelHold();
-};
+    btn.onpointercancel = btn.onpointerleave = function() {
+        cancelHold();
+    };
+}
 
 /* Циклы работы приложения */
 function cycle() {
