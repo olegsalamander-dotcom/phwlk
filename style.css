@@ -1,7 +1,6 @@
 :root { 
     --bg: #121214; 
     --surface: rgba(24, 24, 27, 0.86);
-    --surface-hover: rgba(32, 32, 36, 0.92);
     --accent: #b8332a; 
     --accent-hover: #c63b31;
     --accent-walk: #27272b;
@@ -13,6 +12,7 @@
     --border-strong: rgba(255, 255, 255, 0.16);
     --font-mono: "SF Mono", Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
     --radius: 6px;
+    --ring-circumference: 169.646; /* 2 * pi * 27 */
 }
 
 *, *::before, *::after {
@@ -48,7 +48,6 @@ body {
     margin: auto 0; 
 }
 
-/* Шапка */
 .app-header {
     margin-bottom: 20px;
 }
@@ -63,7 +62,6 @@ h1 {
     font-variant-numeric: lining-nums;
 }
 
-/* Описание */
 .instruction { 
     font-size: 12.5px; 
     color: var(--text-muted); 
@@ -72,7 +70,7 @@ h1 {
     line-height: 1.65; 
 }
 
-/* Переключатель режимов */
+/* Режимы прогулки */
 .modes-container { 
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -129,50 +127,70 @@ h1 {
     color: var(--text-muted); 
 }
 
-/* Блок статуса */
-.status-box {
+/* Строка управления: круглая кнопка + статус-бар справа */
+.control-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+}
+
+.round-btn-wrap {
+    position: relative;
+    width: 60px;
+    height: 60px;
+    flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 10px;
-    padding: 14px 16px; 
-    border: 1px solid var(--border); 
-    border-radius: var(--radius); 
-    background: var(--surface);
-    margin-bottom: 14px; 
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
 }
 
-.status { 
-    text-align: center; 
-    font-size: 11px; 
-    font-weight: 600; 
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    color: var(--text-muted);
+.hold-ring {
+    position: absolute;
+    inset: 0;
+    width: 60px;
+    height: 60px;
+    transform: rotate(-90deg);
+    pointer-events: none;
 }
 
-/* Главная кнопка */
+.hold-ring-track {
+    fill: none;
+    stroke: var(--border);
+    stroke-width: 2.5;
+}
+
+.hold-ring-progress {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-dasharray: var(--ring-circumference);
+    stroke-dashoffset: var(--ring-circumference);
+    transition: stroke-dashoffset 50ms linear;
+}
+
 button#btn { 
-    width: 100%; 
-    padding: 17px 16px; 
+    width: 50px; 
+    height: 50px; 
+    padding: 0;
     border: 1px solid transparent; 
-    border-radius: var(--radius); 
-    font-weight: 700; 
-    font-size: 13px; 
-    text-transform: uppercase;
-    letter-spacing: 1.8px;
+    border-radius: 50%; 
     cursor: pointer; 
     position: relative; 
-    overflow: hidden; 
+    display: flex;
+    align-items: center;
+    justify-content: center;
     color: var(--text); 
-    transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.1s ease; 
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.12s ease; 
 }
 
 button#btn.state-idle { 
     background: var(--accent); 
-    border-color: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.1);
 }
 
 button#btn.state-idle:hover {
@@ -187,80 +205,62 @@ button#btn.state-walk {
 
 button#btn.state-shot { 
     background: var(--accent-shot); 
-    border-color: rgba(255, 255, 255, 0.18);
+    border-color: rgba(255, 255, 255, 0.2);
     color: #ffffff; 
 }
 
 button#btn:active { 
-    transform: scale(0.992); 
+    transform: scale(0.95); 
 }
 
-.hold-progress { 
-    position: absolute; 
-    left: 0; 
-    bottom: 0; 
-    height: 3px; 
-    background: var(--accent); 
-    width: 0%; 
-    pointer-events: none; 
+.btn-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+}
+
+.status-box {
+    flex: 1;
+    min-height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 14px; 
+    border: 1px solid var(--border); 
+    border-radius: var(--radius); 
+    background: var(--surface);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+
+.status { 
+    text-align: center; 
+    font-size: 11px; 
+    font-weight: 600; 
+    text-transform: uppercase;
+    letter-spacing: 0.9px;
+    line-height: 1.4;
+    color: var(--text-muted);
 }
 
 .instruction2 { 
     font-size: 10px; 
     color: var(--text-dim); 
     text-align: center; 
-    margin-top: 10px;
+    margin-top: 6px;
     margin-bottom: 18px; 
     line-height: 1.5; 
     text-transform: uppercase; 
-    letter-spacing: 0.8px; 
+    letter-spacing: 0.7px; 
     visibility: hidden; 
     opacity: 0;
     transition: opacity 0.2s ease, visibility 0.2s ease;
 }
 
-/* Скрытая панель ручной настройки */
-.panel { 
-    padding: 18px; 
-    border-radius: var(--radius); 
-    background: var(--surface); 
-    border: 1px solid var(--border); 
-    margin-bottom: 18px;
-}
-
-.panel-header {
-    display: flex;
-    justify-content: space-between;
-    font-size: 11px;
-    margin-bottom: 14px;
-    color: var(--text-dim);
-}
-
-#unitToggle {
-    cursor: pointer;
-    border-bottom: 1px dotted var(--text-dim);
-    user-select: none;
-}
-
-#val {
-    font-weight: 700;
-    color: var(--text);
-}
-
-.slider-wrap { position: relative; height: 16px; margin-top: 12px; margin-bottom: 8px; }
-.track { position: absolute; width: 100%; height: 2px; background: var(--border-strong); top: 7px; border-radius: 2px; }
-.track-fill { position: absolute; height: 2px; background: var(--text-muted); top: 7px; border-radius: 2px; }
-.ticks { display: flex; justify-content: space-between; padding-top: 22px; font-size: 9px; color: var(--text-dim); }
-
-input[type=range] { position: absolute; width: calc(100% + 16px); left: -8px; pointer-events: none; -webkit-appearance: none; background: none; margin: 0; }
-input[type=range]::-webkit-slider-thumb { pointer-events: all; width: 14px; height: 14px; border-radius: 50%; background: var(--text); cursor: pointer; -webkit-appearance: none; border: 2px solid var(--bg); }
-input[type=range]::-moz-range-thumb { pointer-events: all; width: 12px; height: 12px; border-radius: 50%; background: var(--text); cursor: pointer; border: 2px solid var(--bg); }
-
-#timerDisplay { 
-    text-align: center; 
-    margin-top: 14px; 
-    color: var(--text-dim); 
-    font-size: 11px; 
+.instruction2.is-visible {
+    visibility: visible;
+    opacity: 1;
 }
 
 /* Спойлер инструкции */
@@ -417,8 +417,8 @@ a[href^="#"]:not([href="#"]) {
     letter-spacing: 0.8px;
 }
 
-.footer-sep {
-    margin: 0 6px;
+.footer-ver {
+    margin-top: 6px;
 }
 
 [hidden] { display: none !important; }
