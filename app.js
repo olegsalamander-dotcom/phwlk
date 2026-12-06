@@ -1,7 +1,6 @@
 /* Конфигурация шага рандомного интервала (30 или 15 секунд) */
 const INTERVAL_STEP_SEC = 30;
 const HOLD_STOP_DURATION_MS = 1500;
-const RING_CIRCUMFERENCE = 2 * Math.PI * 27;
 
 /* SVG-иконки состояний главной кнопки */
 const ICON_PLAY = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M8 5.5v13l11-6.5-11-6.5z"></path></svg>';
@@ -11,11 +10,87 @@ const ICON_STOP = '<svg viewBox="0 0 24 24" width="15" height="15" fill="current
 /* Элементы интерфейса */
 const btn = document.getElementById('btn');
 const btnIcon = document.getElementById('btnIcon');
-const holdRingCircle = document.getElementById('holdRingCircle');
-const stopInstr = document.getElementById('stopInstruction');
+const statusBox = document.getElementById('statusBox');
+const statusProgress = document.getElementById('statusProgress');
 const statusEl = document.getElementById('status');
 const unitToggle = document.getElementById('unitToggle');
 const clearCacheBtn = document.getElementById('clearCacheBtn');
+const copyTagHeader = document.getElementById('copyTagHeader');
+const copyToast = document.getElementById('copyToast');
+
+/* Копирование #гуляйснимай при нажатии на шапку */
+let toastTimeout = null;
+
+function showCopyToast(clientX, clientY) {
+    if (!copyToast) return;
+
+    const padding = 12;
+    const toastWidth = 132;
+    const toastHeight = 30;
+
+    let left = (typeof clientX === 'number' && clientX > 0) ? clientX + 12 : 22;
+    let top = (typeof clientY === 'number' && clientY > 0) ? clientY - 38 : 24;
+
+    if (left + toastWidth > window.innerWidth - padding) {
+        left = window.innerWidth - toastWidth - padding;
+    }
+    if (left < padding) left = padding;
+    if (top < padding) top = (typeof clientY === 'number' && clientY > 0) ? clientY + 18 : 60;
+    if (top + toastHeight > window.innerHeight - padding) {
+        top = window.innerHeight - toastHeight - padding;
+    }
+
+    copyToast.style.left = left + 'px';
+    copyToast.style.top = top + 'px';
+    copyToast.classList.add('is-visible');
+
+    clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(function() {
+        copyToast.classList.remove('is-visible');
+    }, 1600);
+}
+
+function copyHashtag(event) {
+    const tag = '#гуляйснимай';
+    const x = event && typeof event.clientX === 'number' ? event.clientX : 0;
+    const y = event && typeof event.clientY === 'number' ? event.clientY : 0;
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(tag).then(function() {
+            showCopyToast(x, y);
+        }).catch(function() {
+            fallbackCopyText(tag, x, y);
+        });
+    } else {
+        fallbackCopyText(tag, x, y);
+    }
+}
+
+function fallbackCopyText(text, x, y) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+        document.execCommand('copy');
+        showCopyToast(x, y);
+    } catch (e) {}
+    document.body.removeChild(ta);
+}
+
+if (copyTagHeader) {
+    copyTagHeader.onclick = copyHashtag;
+    copyTagHeader.onkeydown = function(e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            const rect = copyTagHeader.getBoundingClientRect();
+            copyHashtag({ clientX: rect.left + rect.width / 2, clientY: rect.top });
+        }
+    };
+}
 
 /* Принудительный сброс кэша приложения */
 if (clearCacheBtn) {
@@ -76,17 +151,21 @@ let lastBeepTime = 0;
 let holdTimer = null;
 let holdStartTime = 0;
 let holdCompleted = false;
+let isHoldingStop = false;
+let currentStatusText = 'По готовности нажми СТАРТ';
 let skipShotOnClick = false;
 
-if (holdRingCircle) {
-    holdRingCircle.style.strokeDasharray = RING_CIRCUMFERENCE;
-    holdRingCircle.style.strokeDashoffset = RING_CIRCUMFERENCE;
+function setStatusText(text) {
+    currentStatusText = text;
+    if (!isHoldingStop && statusEl) {
+        statusEl.textContent = text;
+    }
 }
 
-function setRingProgress(ratio) {
-    if (!holdRingCircle) return;
+function setStatusProgress(ratio) {
+    if (!statusProgress) return;
     const clamped = Math.max(0, Math.min(1, ratio));
-    holdRingCircle.style.strokeDashoffset = RING_CIRCUMFERENCE * (1 - clamped);
+    statusProgress.style.width = (clamped * 100) + '%';
 }
 
 function syncButtonAppearance() {
@@ -95,17 +174,14 @@ function syncButtonAppearance() {
         btn.className = 'state-idle';
         btn.setAttribute('aria-label', 'Старт');
         if (btnIcon) btnIcon.innerHTML = ICON_PLAY;
-        if (stopInstr) stopInstr.classList.remove('is-visible');
     } else if (state === 'walk') {
         btn.className = 'state-walk';
         btn.setAttribute('aria-label', 'Удерживайте для остановки');
         if (btnIcon) btnIcon.innerHTML = ICON_STOP;
-        if (stopInstr) stopInstr.classList.add('is-visible');
     } else if (state === 'shot') {
         btn.className = 'state-shot';
         btn.setAttribute('aria-label', 'Кадр сделан');
         if (btnIcon) btnIcon.innerHTML = ICON_NEXT;
-        if (stopInstr) stopInstr.classList.add('is-visible');
     }
 }
 
@@ -173,7 +249,7 @@ function startBackgroundAudio() {
 
     if ('mediaSession' in navigator) {
         navigator.mediaSession.metadata = new MediaMetadata({
-            title: 'ГУЛЯЙ.СНИМАЙ (активно)',
+            title: 'Гуляй снимай (активно)',
             artist: 'Олег Романов'
         });
         navigator.mediaSession.playbackState = 'playing';
@@ -269,9 +345,7 @@ worker.onmessage = function(e) {
             triggerShot();
         }
     } else if (phase === 'shot') {
-        if (statusEl) {
-            statusEl.textContent = `ДЕЛАЙ КАДР! (${timeLeft}с)`;
-        }
+        setStatusText(`ДЕЛАЙ КАДР! (${timeLeft}с)`);
         if (timeLeft <= 0) {
             worker.postMessage({ action: 'stop' });
             nextPhase();
@@ -292,7 +366,7 @@ function updateUI() {
 
     if (fill) {
         const minP = (min.value - min.min) / (min.max - min.min) * 100;
-        const maxP = (max.value - max.min) / (max.max - min.min) * 100;
+        const maxP = (max.value - max.min) / (max.max - max.min) * 100;
         fill.style.left = minP + '%';
         fill.style.width = (maxP - minP) + '%';
     }
@@ -308,12 +382,18 @@ if (unitToggle) {
 }
 updateUI();
 
-/* Нажатие и удержание круглой кнопки */
+/* Нажатие и удержание круглой кнопки (прогресс на статус-баре) */
 function cancelHold() {
     clearInterval(holdTimer);
     holdTimer = null;
     holdStartTime = 0;
-    setRingProgress(0);
+
+    if (isHoldingStop) {
+        isHoldingStop = false;
+        setStatusProgress(0);
+        if (statusBox) statusBox.classList.remove('is-holding');
+        if (statusEl) statusEl.textContent = currentStatusText;
+    }
 }
 
 if (btn) {
@@ -338,20 +418,26 @@ if (btn) {
         }
 
         cancelHold();
+        isHoldingStop = true;
         holdStartTime = Date.now();
+        if (statusBox) statusBox.classList.add('is-holding');
+        if (statusEl) statusEl.textContent = 'Держите для остановки';
+        setStatusProgress(0);
+
         holdTimer = setInterval(function() {
             const elapsed = Date.now() - holdStartTime;
-            setRingProgress(elapsed / HOLD_STOP_DURATION_MS);
+            setStatusProgress(elapsed / HOLD_STOP_DURATION_MS);
 
             if (elapsed >= HOLD_STOP_DURATION_MS) {
                 holdCompleted = true;
-                cancelHold();
+                clearInterval(holdTimer);
+                holdTimer = null;
                 running = false;
                 worker.postMessage({ action: 'stop' });
                 stopBackgroundAudio();
                 location.reload();
             }
-        }, 30);
+        }, 25);
     };
 
     btn.onpointerup = function() {
@@ -400,7 +486,7 @@ function cycle() {
     const delaySec = Math.min(maxTotalSec, Math.max(minTotalSec, randomStep * effectiveStep));
 
     const endTime = Date.now() + delaySec * 1000;
-    if (statusEl) statusEl.textContent = 'Идёт прогулка';
+    setStatusText('Идёт прогулка');
     lastBeepTime = 0;
     worker.postMessage({ action: 'start', endTime: endTime, phase: 'walk' });
 }
@@ -410,7 +496,7 @@ function triggerShot() {
     state = 'shot';
     syncButtonAppearance();
     playSignal('shot');
-    if (statusEl) statusEl.textContent = 'ДЕЛАЙ КАДР! (60с)';
+    setStatusText('ДЕЛАЙ КАДР! (60с)');
     worker.postMessage({ action: 'start', endTime: Date.now() + 60000, phase: 'shot' });
 }
 
