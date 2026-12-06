@@ -400,6 +400,22 @@ a[href^="#"]:not([href="#"]) {
     opacity: 0.75;
 }
 
+.footer-link {
+    display: inline-block;
+    margin-top: 8px;
+    font-size: 10.5px;
+    color: var(--text-dim);
+    text-decoration: none;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 1px;
+    transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.footer-link:hover {
+    color: var(--text-muted);
+    border-color: var(--border-strong);
+}
+
 /* Плашка копирования тега рядом с пальцем */
 .copy-toast {
     position: fixed;
