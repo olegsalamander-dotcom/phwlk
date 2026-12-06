@@ -1,6 +1,6 @@
 {
-  "name": "Гуляй - снимай",
-  "short_name": "Гуляй - снимай",
+  "name": "Гуляй снимай",
+  "short_name": "Гуляй снимай",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#121214",
