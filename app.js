@@ -1,6 +1,7 @@
 /* Конфигурация шага рандомного интервала (30 или 15 секунд) */
 const INTERVAL_STEP_SEC = 30;
 const HOLD_STOP_DURATION_MS = 1500;
+const MODE_STORAGE_KEY = 'gulyai_snimai_selected_mode';
 
 /* SVG-иконки состояний главной кнопки */
 const ICON_PLAY = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M8 5.5v13l11-6.5-11-6.5z"></path></svg>';
@@ -125,18 +126,52 @@ if (clearCacheBtn) {
 }
 
 /* Переключение пресетов (режимов прогулки) */
-function setPreset(min, max, activeId) {
+function setPreset(min, max, activeId, saveToStorage = true) {
     if (state !== 'idle') return;
 
-    document.getElementById('minR').value = min;
-    document.getElementById('maxR').value = max;
+    const minInput = document.getElementById('minR');
+    const maxInput = document.getElementById('maxR');
+    const activeBtn = document.getElementById(activeId);
+    if (!minInput || !maxInput || !activeBtn) return;
+
+    minInput.value = min;
+    maxInput.value = max;
 
     updateUI();
 
     document.querySelectorAll('.mode-btn').forEach(function(item) {
         item.classList.remove('active');
     });
-    document.getElementById(activeId).classList.add('active');
+    activeBtn.classList.add('active');
+
+    if (saveToStorage) {
+        try {
+            localStorage.setItem(MODE_STORAGE_KEY, JSON.stringify({
+                min: Number(min),
+                max: Number(max),
+                activeId: activeId
+            }));
+        } catch (e) {}
+    }
+}
+
+/* Восстановление сохранённого режима при старте */
+function restoreSavedPreset() {
+    try {
+        const raw = localStorage.getItem(MODE_STORAGE_KEY);
+        if (!raw) return;
+
+        const saved = JSON.parse(raw);
+        if (
+            saved &&
+            typeof saved.min === 'number' &&
+            typeof saved.max === 'number' &&
+            typeof saved.activeId === 'string' &&
+            document.getElementById(saved.activeId)
+        ) {
+            setPreset(saved.min, saved.max, saved.activeId, false);
+        }
+    } catch (e) {}
 }
 
 /* Переменные состояния */
@@ -381,6 +416,7 @@ if (unitToggle) {
     };
 }
 updateUI();
+restoreSavedPreset();
 
 /* Нажатие и удержание круглой кнопки (прогресс на статус-баре) */
 function cancelHold() {
