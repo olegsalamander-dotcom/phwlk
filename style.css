@@ -12,7 +12,6 @@
     --border-strong: rgba(255, 255, 255, 0.16);
     --font-mono: "SF Mono", Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
     --radius: 6px;
-    --ring-circumference: 169.646; /* 2 * pi * 27 */
 }
 
 *, *::before, *::after {
@@ -53,6 +52,7 @@ body {
 }
 
 h1 { 
+    display: inline-block;
     font-size: 24px; 
     font-weight: 700; 
     letter-spacing: -0.5px; 
@@ -60,6 +60,14 @@ h1 {
     text-align: left; 
     color: var(--text); 
     font-variant-numeric: lining-nums;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: opacity 0.15s ease;
+}
+
+h1:active {
+    opacity: 0.7;
 }
 
 .instruction { 
@@ -130,54 +138,24 @@ h1 {
 /* Строка управления: круглая кнопка + статус-бар справа */
 .control-row {
     display: flex;
+    flex-direction: row;
     align-items: center;
     gap: 12px;
-    margin-bottom: 10px;
-}
-
-.round-btn-wrap {
-    position: relative;
-    width: 60px;
-    height: 60px;
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.hold-ring {
-    position: absolute;
-    inset: 0;
-    width: 60px;
-    height: 60px;
-    transform: rotate(-90deg);
-    pointer-events: none;
-}
-
-.hold-ring-track {
-    fill: none;
-    stroke: var(--border);
-    stroke-width: 2.5;
-}
-
-.hold-ring-progress {
-    fill: none;
-    stroke: var(--accent);
-    stroke-width: 2.5;
-    stroke-linecap: round;
-    stroke-dasharray: var(--ring-circumference);
-    stroke-dashoffset: var(--ring-circumference);
-    transition: stroke-dashoffset 50ms linear;
+    margin-bottom: 20px;
+    width: 100%;
 }
 
 button#btn { 
-    width: 50px; 
-    height: 50px; 
-    padding: 0;
+    position: relative;
+    flex: 0 0 50px;
+    width: 50px !important; 
+    height: 50px !important; 
+    min-width: 50px;
+    max-width: 50px;
+    padding: 0 !important;
     border: 1px solid transparent; 
-    border-radius: 50%; 
+    border-radius: 50% !important; 
     cursor: pointer; 
-    position: relative; 
     display: flex;
     align-items: center;
     justify-content: center;
@@ -221,7 +199,10 @@ button#btn:active {
 }
 
 .status-box {
-    flex: 1;
+    position: relative;
+    overflow: hidden;
+    flex: 1 1 auto;
+    min-width: 0;
     min-height: 50px;
     display: flex;
     align-items: center;
@@ -234,7 +215,20 @@ button#btn:active {
     -webkit-backdrop-filter: blur(8px);
 }
 
+.status-progress {
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 0%;
+    background: rgba(184, 51, 42, 0.35);
+    pointer-events: none;
+    z-index: 0;
+}
+
 .status { 
+    position: relative;
+    z-index: 1;
     text-align: center; 
     font-size: 11px; 
     font-weight: 600; 
@@ -242,25 +236,11 @@ button#btn:active {
     letter-spacing: 0.9px;
     line-height: 1.4;
     color: var(--text-muted);
+    transition: color 0.15s ease;
 }
 
-.instruction2 { 
-    font-size: 10px; 
-    color: var(--text-dim); 
-    text-align: center; 
-    margin-top: 6px;
-    margin-bottom: 18px; 
-    line-height: 1.5; 
-    text-transform: uppercase; 
-    letter-spacing: 0.7px; 
-    visibility: hidden; 
-    opacity: 0;
-    transition: opacity 0.2s ease, visibility 0.2s ease;
-}
-
-.instruction2.is-visible {
-    visibility: visible;
-    opacity: 1;
+.status-box.is-holding .status {
+    color: var(--text);
 }
 
 /* Спойлер инструкции */
@@ -268,8 +248,7 @@ button#btn:active {
     border: 1px solid var(--border); 
     border-radius: var(--radius); 
     background: var(--surface); 
-    margin-top: 8px; 
-    margin-bottom: 24px; 
+    margin-bottom: 22px; 
     padding: 14px 16px; 
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
@@ -379,22 +358,21 @@ a[href^="#"]:not([href="#"]) {
     border-color: var(--text);
 }
 
-/* Подвал и сброс кэша */
+/* Подвал */
 .footer { 
-    margin-top: 12px; 
+    margin-top: 10px; 
     text-align: center; 
 }
 
 #clearCacheBtn { 
     width: 100%;
-    padding: 11px 14px; 
+    padding: 10px 14px; 
     font-size: 11px; 
     background: transparent; 
     color: var(--text-dim); 
     border: 1px solid var(--border); 
     border-radius: var(--radius);
-    letter-spacing: 0.6px;
-    text-transform: uppercase;
+    letter-spacing: 0.4px;
     cursor: pointer;
     transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
 }
@@ -410,15 +388,38 @@ a[href^="#"]:not([href="#"]) {
 }
 
 .footer-meta {
-    margin-top: 18px;
+    margin-top: 16px;
     font-size: 10px;
     color: var(--text-dim);
-    text-transform: uppercase;
-    letter-spacing: 0.8px;
+    letter-spacing: 0.3px;
+    line-height: 1.55;
 }
 
 .footer-ver {
-    margin-top: 6px;
+    margin-top: 2px;
+    opacity: 0.75;
+}
+
+/* Плашка копирования тега рядом с пальцем */
+.copy-toast {
+    position: fixed;
+    z-index: 9999;
+    padding: 6px 10px;
+    font-size: 11px;
+    color: var(--text);
+    background: rgba(24, 24, 27, 0.96);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity 0.16s ease, transform 0.16s ease;
+}
+
+.copy-toast.is-visible {
+    opacity: 1;
+    transform: translateY(0);
 }
 
 [hidden] { display: none !important; }
