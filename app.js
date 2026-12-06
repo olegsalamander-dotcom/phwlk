@@ -97,30 +97,33 @@ if (copyTagHeader) {
 if (clearCacheBtn) {
     clearCacheBtn.onclick = function() {
         if (confirm('Приложение сбросит кэш и перезагрузится для загрузки последней версии. Продолжить?')) {
-            const finishReload = function() {
-                sessionStorage.clear();
-                location.reload();
+            const bustUrl = new URL(window.location.href);
+            bustUrl.searchParams.set('_u', Date.now().toString());
+
+            const reloadFresh = function() {
+                try {
+                    sessionStorage.clear();
+                } catch (e) {}
+                window.location.replace(bustUrl.toString());
             };
 
-            const unregisterSW = function() {
-                if ('serviceWorker' in navigator) {
-                    navigator.serviceWorker.getRegistrations().then(function(regs) {
-                        Promise.all(regs.map(function(r) { return r.unregister(); }))
-                            .then(finishReload)
-                            .catch(finishReload);
-                    }).catch(finishReload);
-                } else {
-                    finishReload();
-                }
+            const clearCachesAndSW = function() {
+                const cachePromise = ('caches' in window)
+                    ? caches.keys().then(function(names) {
+                        return Promise.all(names.map(function(name) { return caches.delete(name); }));
+                    }).catch(function() {})
+                    : Promise.resolve();
+
+                const swPromise = ('serviceWorker' in navigator)
+                    ? navigator.serviceWorker.getRegistrations().then(function(regs) {
+                        return Promise.all(regs.map(function(reg) { return reg.unregister(); }));
+                    }).catch(function() {})
+                    : Promise.resolve();
+
+                Promise.all([cachePromise, swPromise]).then(reloadFresh).catch(reloadFresh);
             };
 
-            if ('caches' in window) {
-                caches.keys().then(function(names) {
-                    return Promise.all(names.map(function(name) { return caches.delete(name); }));
-                }).then(unregisterSW).catch(unregisterSW);
-            } else {
-                unregisterSW();
-            }
+            clearCachesAndSW();
         }
     };
 }
