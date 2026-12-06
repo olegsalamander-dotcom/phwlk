@@ -1,11 +1,11 @@
-const CACHE_NAME = 'fotoprogulka-05.12.2026-v05'; 
+const CACHE_NAME = 'gulyai-snimai-v06'; 
 const ASSETS = [
   './',
   './index.html',
   './style.css',
   './app.js',
   './manifest.json',
-  './background.jpg',
+  './background.png',
   './icon-192.png?v=2'
 ];
 
@@ -23,7 +23,6 @@ self.addEventListener('activate', (event) => {
             return Promise.all(
                 cacheNames.map((cache) => {
                     if (cache !== CACHE_NAME) {
-                        console.log('Удаляем старый кэш:', cache);
                         return caches.delete(cache);
                     }
                 })
