@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gulyai-snimai-v08.12.2026_02'; 
+const CACHE_NAME = 'gulyai-snimai-v08.12.2026_03'; 
 const ASSETS = [
   './',
   './index.html',
@@ -6,7 +6,7 @@ const ASSETS = [
   './app.js',
   './manifest.json',
   './background.png',
-  './icon-192.png?v=2.1'
+  './icon-192.png?v=1.1'
 ];
 
 self.addEventListener('install', (event) => {
