@@ -51,14 +51,15 @@ body {
     margin-bottom: 20px;
 }
 
-h1 { 
+h1 {
     display: inline-block;
-    font-size: 40px; 
-    font-weight: 700; 
-    letter-spacing: -0.5px; 
-    margin: 0; 
-    text-align: left; 
-    color: var(--text); 
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.5px;
+    margin: 0;
+    text-align: left;
+    color: var(--text);
     font-variant-numeric: lining-nums;
     cursor: pointer;
     user-select: none;
