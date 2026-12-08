@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gulyai-snimai-v08.12.2026_08'; 
+const CACHE_NAME = 'gulyai-snimai-v08.12.2026_09'; 
 const ASSETS = [
   './',
   './index.html',
